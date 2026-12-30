@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Boutique d'essai — menus</title>
+<style>
+  body { font-family: -apple-system, sans-serif; margin: 24px; max-width: 900px; }
+  header, section { margin-bottom: 24px; }
+  .menu-maison { position: relative; display: inline-block; }
+  .menu-maison ul { display: none; position: absolute; background: #fff; border: 1px solid #999; list-style: none; padding: 6px; margin: 0; }
+  .menu-maison button[aria-expanded="true"] + ul { display: block; }
+  .survol { position: relative; display: inline-block; margin-left: 24px; }
+  .survol ul { display: none; position: absolute; background: #fff; border: 1px solid #999; list-style: none; padding: 6px; margin: 0; }
+  .survol:hover ul { display: block; }
+  [role="tabpanel"][hidden] { display: none; }
+</style>
+</head>
+<body>
+<!-- Page d'essai du banc des menus (13/12/2026). Chaque geste réussi écrit une preuve nette dans l'adresse (#…). Rien
+     ne quitte la page : pas d achat, pas de message. -->
+<header>
+  <h1>Boutique d'essai</h1>
+  <label for="tri">Trier par :</label>
+  <select id="tri">
+    <option value="pertinence">Pertinence</option>
+    <option value="prix-croissant">Prix : ordre croissant</option>
+    <option value="prix-decroissant">Prix : ordre décroissant</option>
+    <option value="avis">Moyenne des avis</option>
+    <option value="nouveautes">Nouveautés</option>
+  </select>
+
+  <div class="menu-maison">
+    <button type="button" id="categories" aria-haspopup="true" aria-expanded="false">Catégories</button>
+    <ul aria-label="Catégories">
+      <li><a href="#cat-maison">Maison</a></li>
+      <li><a href="#cat-jardin">Jardin</a></li>
+      <li><a href="#cat-sport">Sport</a></li>
+    </ul>
+  </div>
+
+  <div class="survol">
+    <a href="#">Marques</a>
+    <ul>
+      <li><a href="#marque-alpha">Alpha</a></li>
+      <li><a href="#marque-beta">Bêta</a></li>
+    </ul>
+  </div>
+</header>
+
+<section aria-label="Filtres">
+  <h2>Filtres</h2>
+  <label><input type="checkbox" id="livraison"> Livraison gratuite</label>
+  <label><input type="checkbox" id="stock"> En stock</label>
+  <details id="plus">
+    <summary>Plus de filtres</summary>
+    <label><input type="checkbox" id="promo"> En promotion</label>
+  </details>
+  <label for="quantite">Quantité :</label>
+  <select id="quantite">
+    <option>1</option><option>2</option><option>3</option>
+  </select>
+</section>
+
+<section>
+  <div role="tablist" aria-label="Fiche">
+    <button role="tab" id="onglet-description" aria-selected="true" aria-controls="p-description">Description</button>
+    <button role="tab" id="onglet-avis" aria-selected="false" aria-controls="p-avis">Avis</button>
+  </div>
+  <div role="tabpanel" id="p-description">Une gourde d'essai, 50 cl.</div>
+  <div role="tabpanel" id="p-avis" hidden>Très bien (avis d'essai).</div>
+</section>
+
+<script>
+  const preuve = (p) => { history.replaceState(null, "", "#" + p); document.title = "Boutique d'essai — " + p; };
+  document.getElementById("tri").addEventListener("change", (e) => preuve("tri-" + e.target.value));
+  document.getElementById("quantite").addEventListener("change", (e) => preuve("quantite-" + e.target.value));
+  for (const id of ["livraison", "stock", "promo"]) {
+    document.getElementById(id).addEventListener("change", (e) => preuve(id + "-" + (e.target.checked ? "coche" : "decoche")));
+  }
+  document.getElementById("plus").addEventListener("toggle", (e) => preuve("plus-" + (e.target.open ? "ouvert" : "ferme")));
+  const cat = document.getElementById("categories");
+  cat.addEventListener("click", () => cat.setAttribute("aria-expanded", cat.getAttribute("aria-expanded") === "true" ? "false" : "true"));
+  for (const tab of document.querySelectorAll('[role="tab"]')) {
+    tab.addEventListener("click", () => {
+      for (const t of document.querySelectorAll('[role="tab"]')) {
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+        document.getElementById(t.getAttribute("aria-controls")).hidden = t !== tab;
+      }
+      preuve(tab.id);
+    });
+  }
+</script>
+</body>
+</html>

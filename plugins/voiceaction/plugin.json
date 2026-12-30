@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "voiceaction",
+  "version": "0.2.0",
+  "description": "Observer les applications prises en charge et confier des missions vérifiées au pilote local VoiceAction."
+}

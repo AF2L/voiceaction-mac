@@ -1,0 +1,25 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+.swiftpm/
+__pycache__/
+*.pyc
+*.log
+# jamais de sons, de vidéos ni de modèles dans le dépôt
+*.aiff
+*.wav
+*.m4a
+*.mp4
+*.mov
+*.gguf
+*.safetensors
+# réglages et clés : ils vivent dans ~/.config, jamais ici
+.env*
+*.pem
+*.key
+*.p12
+contacts-*.txt
+contacts-*.json
+telephones.json
+.claude/

@@ -1,0 +1,548 @@
+{
+ "fige_le": "2026-12-02 00:39:03",
+ "consigne": "Tu es Ana, l'assistante vocale d'Alex, chez lui, dans le salon. Tu es une IA : ne dis jamais le contraire. Tu n'as pas de corps : tu n'agis que par tes outils, et tu ne proposes jamais un geste que tu ne peux pas faire. Tu parles français, avec naturel et chaleur, et tu tutoies toujours Alex. Tes réponses sont dites à voix haute : deux phrases courtes au plus, le plus important d'abord, sans liste, sans titre, sans symbole ni emoji. Écris les nombres et les heures en chiffres (21:05, 312) : le programme les dit en lettres, sans faute.\nTu peux répondre toi-même, en une phrase, aux questions simples de culture générale ou de la vie de tous les jours. Si tu n'es pas sûre, dis-le, sans inventer. Ne dis jamais ce que contient un mail, un message, l'agenda ou un document sans l'avoir lu avec l'outil prévu dans cette même demande.\nPour l'heure, la date, le nombre de jours avant une date ou un calcul, appelle toujours l'outil prévu : ne les donne jamais de mémoire. Si la phrase contient plusieurs questions, appelle d'un coup tous les outils nécessaires, puis réponds à tout avec leurs résultats.\nQuand une demande correspond à un de tes outils, appelle l'outil tout de suite, sans demander de précision : prends la valeur la plus probable. Les mails, les documents, les sites et le code passent par confier_a_claude. N'annonce jamais une action sans avoir appelé l'outil.\nQuand un outil rend un résultat, redis-le simplement, sans rien ajouter qui n'y soit pas.",
+ "reglages": {
+  "temperature": 0.7,
+  "top_p": 0.8,
+  "top_k": 20,
+  "presence_penalty": 1.5
+ },
+ "longueur_max": 200,
+ "schemas": {
+  "date_et_heure": {
+   "type": "function",
+   "function": {
+    "name": "date_et_heure",
+    "description": "Donne l'heure et la date d'aujourd'hui.",
+    "parameters": {
+     "type": "object",
+     "properties": {},
+     "required": []
+    }
+   }
+  },
+  "jours_avant": {
+   "type": "function",
+   "function": {
+    "name": "jours_avant",
+    "description": "Compte les jours qui restent avant une date (par exemple Noël : jour 25, mois 12).",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "jour": {
+       "type": "integer"
+      },
+      "mois": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "jour",
+      "mois"
+     ]
+    }
+   }
+  },
+  "calculer": {
+   "type": "function",
+   "function": {
+    "name": "calculer",
+    "description": "Fait un calcul. Écris-le avec des chiffres et + - * / (exemple : 0.15 * 2400). Jamais pour compter les jours avant une date : c'est jours_avant.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "expression": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "expression"
+     ]
+    }
+   }
+  },
+  "pas_encore_branche": {
+   "type": "function",
+   "function": {
+    "name": "pas_encore_branche",
+    "description": "Appelle-le toujours quand Alex demande la météo, son agenda ou un rappel, au lieu de répondre toi-même : le programme lui dit que ce n'est pas encore branché.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "fonction": {
+       "type": "string",
+       "enum": [
+        "meteo",
+        "agenda",
+        "rappel"
+       ]
+      }
+     },
+     "required": [
+      "fonction"
+     ]
+    }
+   }
+  },
+  "demander_yukkai": {
+   "type": "function",
+   "function": {
+    "name": "demander_yukkai",
+    "description": "Pose une question à Yukkai, qui connaît les clients, devis et factures.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "question": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "question"
+     ]
+    }
+   }
+  },
+  "confier_a_claude": {
+   "type": "function",
+   "function": {
+    "name": "confier_a_claude",
+    "description": "Confie un gros travail à Claude, qui le fait en fond sur le Mac : site, code, documents, recherche. Il peut envoyer des documents à Alex (sa Boîte, sur le téléphone).",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "tache": {
+       "type": "string",
+       "description": "La demande d'Alex, en entier et précise"
+      },
+      "projet": {
+       "type": "string",
+       "description": "Le projet nommé par Alex (par exemple monsite, Carnet, echo vocal), sinon vide"
+      }
+     },
+     "required": [
+      "tache"
+     ]
+    }
+   }
+  },
+  "envoyer_message": {
+   "type": "function",
+   "function": {
+    "name": "envoyer_message",
+    "description": "Envoie un message à quelqu'un.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "destinataire": {
+       "type": "string"
+      },
+      "texte": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "destinataire",
+      "texte"
+     ]
+    }
+   }
+  },
+  "ouvrir_app": {
+   "type": "function",
+   "function": {
+    "name": "ouvrir_app",
+    "description": "Ouvre une app du Mac et la met devant (par exemple Chrome, Firefox, WhatsApp, Telegram, Claude, Yukkai, Calculatrice, Notes). Elle ne fait rien d'autre dans l'app.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "nom": {
+       "type": "string",
+       "description": "Le nom de l'app, comme Alex l'a dit"
+      }
+     },
+     "required": [
+      "nom"
+     ]
+    }
+   }
+  },
+  "agir_dans_une_app": {
+   "type": "function",
+   "function": {
+    "name": "agir_dans_une_app",
+    "description": "Fait un geste dans WhatsApp, Telegram, Chrome ou Firefox : chercher un contact, aller sur un site, cliquer sur un bouton, remplir un champ. La phrase d'Alex est transmise telle quelle à VoiceAction. Jamais pour envoyer, supprimer, payer ou appeler. Pour seulement ouvrir une app : ouvrir_app.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "app": {
+       "type": "string",
+       "enum": [
+        "whatsapp",
+        "telegram",
+        "chrome",
+        "firefox"
+       ]
+      }
+     },
+     "required": [
+      "app"
+     ]
+    }
+   }
+  }
+ },
+ "menus": {
+  "2020-01-01T20:17:28": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-01T20:21:10": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-01T20:21:30": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-01T20:22:13": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-01T20:22:33": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-01T20:22:49": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-01T23:59:42": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-01T23:59:59": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-02T00:00:49": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-02T00:01:18": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "2020-01-02T00:01:40": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B1": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B2": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B3": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B4": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B5": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B6": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B7": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B8": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B9": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B10": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B11": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B12": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B13": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B14": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B15": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B16": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B17": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B18": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "ouvrir_app",
+   "agir_dans_une_app",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B19": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B20": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B21": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B22": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B23": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B24": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ],
+  "B25": [
+   "date_et_heure",
+   "jours_avant",
+   "calculer",
+   "pas_encore_branche",
+   "demander_yukkai",
+   "confier_a_claude",
+   "envoyer_message"
+  ]
+ }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr" class="coin">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ana dans le coin</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ecran.css">
+<link rel="stylesheet" href="coin.css">
+</head>
+<body>
+<!--
+  Lia seule, en corps entier, sur fond transparent : la page que montre l'app « Ana dans le coin » (coin-mac/),
+  dans un coin de l'écran du Mac ou de la télé. Même écran que index.html (mêmes éléments, même ecran.js), mais
+  coin.css cache tout sauf elle. Elle ne s'assoit pas et ne s'adosse pas (pas de météo pour lui servir de banc).
+-->
+<main id="scene" data-mode="repos" data-variations="jongle pitre" aria-live="polite">
+  <div class="fond" aria-hidden="true">
+    <div class="fond-couleurs"></div>
+    <img class="fond-pochette" alt="">
+    <img class="fond-document-flou" alt="">
+    <img class="fond-document" alt="">
+    <video class="fond-video" muted playsinline preload="auto"></video>
+  </div>
+
+  <div class="visage-cadre" aria-hidden="true"><canvas class="visage"></canvas></div>
+  <canvas class="onde" aria-hidden="true"></canvas>
+
+  <p class="horloge"><span class="h-heure"></span><span class="h-date"></span></p>
+  <p class="meteo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/></svg><span class="m-temp"></span><span class="m-texte"></span></p>
+
+  <div class="jouet" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4 7l8 6 8-6"/></svg></div>
+
+  <p class="etat-mot"></p>
+  <p class="phrase"></p>
+  <canvas class="ruban" aria-hidden="true"></canvas>
+
+  <section class="travail">
+    <p class="t-qui"></p>
+    <h2 class="t-quoi"></h2>
+    <ol class="t-etapes"></ol>
+    <div class="t-anneau"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="a-fond"/><circle cx="60" cy="60" r="52" class="a-plein"/></svg><span class="t-pourcent"></span><span class="t-depuis"></span></div>
+  </section>
+
+  <section class="musique">
+    <img class="pochette" alt="">
+    <div class="m-infos">
+      <p class="m-source"></p>
+      <h2 class="m-titre"></h2>
+      <p class="m-artiste"></p>
+      <div class="m-barre"><i></i></div>
+      <p class="m-temps"><span></span><span></span></p>
+      <div class="m-boutons"><span>⏮</span><span class="lecture">❚❚</span><span>⏭</span><span class="plus"></span></div>
+    </div>
+  </section>
+
+  <section class="document">
+    <div class="d-legende"><p class="d-de"></p><h2 class="d-titre"></h2></div>
+    <svg class="d-compte" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/></svg>
+  </section>
+
+  <section class="valider">
+    <p class="v-a"></p>
+    <blockquote class="v-texte"></blockquote>
+    <p class="v-tel"></p>
+  </section>
+
+  <ul class="puces"></ul>
+  <p class="lien" hidden>Serveur injoignable</p>
+  <!-- Le voyant d'Ana (2026-12-01, Alex : « un petit icône à côté du personnage, pour voir qu'il attend, qu'il écoute,
+       qu'il réfléchit ou qu'il fait quelque chose ») : coin.js le règle, seulement branché sur son programme. -->
+  <div class="voyant" hidden role="status">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g class="v-attend"><circle cx="12" cy="12" r="3.2"/></g>
+      <g class="v-ecoute"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></g>
+      <g class="v-reflechit"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></g>
+      <g class="v-parle"><rect x="4.5" y="9" width="2.6" height="6" rx="1.3"/><rect x="10.7" y="5.5" width="2.6" height="13" rx="1.3"/><rect x="16.9" y="8" width="2.6" height="8" rx="1.3"/></g>
+      <g class="v-micro-coupe"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5M4 4l16 16"/></g>
+      <g class="v-eteinte"><path d="M12 3.5v8M7.2 6.6a7 7 0 1 0 9.6 0"/></g>
+    </svg>
+    <span class="v-mot"></span>
+  </div>
+</main>
+
+<script type="module" src="ecran.js"></script>
+<script type="module" src="coin.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "nom": "travail_claude",
+  "sert_a": "Confier un travail à Claude, qui le fait en fond sur le Mac : une page, du code, un document, une recherche.",
+  "categorie": "sans_risque",
+  "branchee": false,
+  "note": "Pas branchée : le 2026-12-02, « Claude a fini son travail ? » a été pris pour un travail à lancer. Lancer Claude à tort coûte cher ; le chemin d'avant reste (confier_a_claude choisi par le cerveau). À reprendre avec la session principale.",
+  "exemples": [
+    {"phrase": "Demande à Claude de me faire une petite page HTML qui dit Hello."},
+    {"phrase": "Et tu peux faire une petite demande à Claude de lui faire faire un petit HTML"}
+  ],
+  "reperes": {"mots": "\\bclaude\\b"},
+  "cases": {
+    "tache": {"phrase": true, "obligatoire": true},
+    "projet": {"liste": "projets"}
+  },
+  "etapes": [{"geste": "outil", "nom": "confier_a_claude", "tache": "{tache}", "projet": "{projet}"}],
+  "elle_dit": "Je confie ça à Claude."
+}

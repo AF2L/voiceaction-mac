@@ -1,0 +1,58 @@
+/* Lia seule dans un coin de l'écran du Mac (coin.html). La fenêtre de l'app est transparente : on ne voit
+   qu'elle. Tout le reste de l'écran de Lia est là (ecran.js en a besoin) mais caché. La fenêtre a la forme
+   de sa vidéo (9:16), donc 100 cqw = sa largeur. */
+html.coin, html.coin body { background: transparent !important; }
+html.coin body { display: block; }
+html.coin #scene {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; aspect-ratio: auto;
+  background: transparent; transition: none;
+}
+html.coin #scene > :not(.visage-cadre, .jouet, .voyant) { display: none !important; }
+html.coin #scene .visage-cadre {
+  left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important;
+  opacity: 1 !important; transform: none !important; filter: none !important;
+}
+/* La lumière qu'elle lance (jongle) : à sa taille, ici 1/6 de sa largeur comme sur l'écran de l'Echo */
+html.coin .jouet { width: 16cqw; height: 16cqw; left: calc(var(--jouet-x) - 8cqw); top: calc(var(--jouet-y) - 8cqw); filter: drop-shadow(0 0 3cqw var(--accent)); }
+html.coin .jouet svg { width: 7cqw; height: 7cqw; }
+/* Pas de glissement d'un écran à l'autre : elle ne change pas de place, son dessin reste vivant */
+html.coin::view-transition-group(*), html.coin::view-transition-old(*), html.coin::view-transition-new(*) { animation: none; }
+
+/* Le voyant d'Ana (2026-12-01) : en haut à gauche, à côté de sa tête, dans le style « Nuit » (verre sombre, menthe).
+   Une icône par état ; le mot n'apparaît que si la fenêtre est assez large (tailles Moyenne et Grande). */
+html.coin #scene { container-type: inline-size; }
+html.coin .voyant {
+  position: absolute; left: 3cqw; top: 3cqw; z-index: 5; display: flex; align-items: center; gap: 1.6cqw;
+  height: clamp(20px, 15cqw, 34px); padding: 0 clamp(4px, 2.6cqw, 9px); border-radius: 999px;
+  background: rgba(8, 14, 18, 0.72); border: 1px solid rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  color: #3ddc97; font: 600 clamp(9px, 5.4cqw, 13px)/1 -apple-system, "SF Pro Text", system-ui, sans-serif;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35); pointer-events: none;
+}
+html.coin .voyant[hidden] { display: none; }
+html.coin .voyant svg { width: clamp(13px, 9cqw, 20px); height: clamp(13px, 9cqw, 20px); fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+html.coin .voyant svg g { display: none; }
+html.coin .voyant .v-mot { display: none; white-space: nowrap; }
+@container (min-width: 200px) { html.coin .voyant .v-mot { display: inline; } }
+html.coin .voyant[data-etat="attend"] { color: rgba(61, 220, 151, 0.75); }
+html.coin .voyant[data-etat="attend"] .v-attend { display: inline; fill: currentColor; stroke: none; animation: v-souffle 3.2s ease-in-out infinite; transform-origin: 12px 12px; }
+html.coin .voyant[data-etat="ecoute"] .v-ecoute { display: inline; animation: v-ecoute 1.2s ease-in-out infinite; transform-origin: 12px 12px; }
+html.coin .voyant[data-etat="reflechit"] { color: #b9a4ff; }
+html.coin .voyant[data-etat="reflechit"] .v-reflechit { display: inline; fill: currentColor; stroke: none; }
+html.coin .voyant[data-etat="reflechit"] .v-reflechit circle { animation: v-point 1s ease-in-out infinite; }
+html.coin .voyant[data-etat="reflechit"] .v-reflechit circle:nth-child(2) { animation-delay: 0.16s; }
+html.coin .voyant[data-etat="reflechit"] .v-reflechit circle:nth-child(3) { animation-delay: 0.32s; }
+html.coin .voyant[data-etat="parle"] .v-parle { display: inline; fill: currentColor; stroke: none; }
+html.coin .voyant[data-etat="parle"] .v-parle rect { animation: v-barre 0.8s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+html.coin .voyant[data-etat="parle"] .v-parle rect:nth-child(2) { animation-delay: 0.2s; }
+html.coin .voyant[data-etat="parle"] .v-parle rect:nth-child(3) { animation-delay: 0.4s; }
+html.coin .voyant[data-etat="micro-coupe"] { color: #f5a524; }
+html.coin .voyant[data-etat="micro-coupe"] .v-micro-coupe { display: inline; }
+html.coin .voyant[data-etat="eteinte"] { color: rgba(238, 251, 245, 0.5); }
+html.coin .voyant[data-etat="eteinte"] .v-eteinte { display: inline; }
+@keyframes v-souffle { 0%, 100% { opacity: 0.45; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes v-ecoute { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes v-point { 0%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+@keyframes v-barre { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { html.coin .voyant * { animation: none !important; } }

@@ -1,0 +1,20 @@
+{
+  "youtube": {"nom": "YouTube", "dits": ["youtube", "you tube"], "adresse": "https://www.youtube.com/", "recherche": "https://www.youtube.com/results?search_query={q}", "lecture": true},
+  "gmail": {"nom": "Gmail", "dits": ["gmail", "g mail"], "adresse": "https://mail.google.com/", "recherche": "https://mail.google.com/mail/u/0/#search/{q}"},
+  "google agenda": {"nom": "Google Agenda", "dits": ["google agenda", "agenda google", "google calendar"], "adresse": "https://calendar.google.com/"},
+  "google maps": {"nom": "Google Maps", "dits": ["google maps", "google map", "maps"], "adresse": "https://www.google.com/maps", "recherche": "https://www.google.com/maps/search/{q}"},
+  "google drive": {"nom": "Google Drive", "dits": ["google drive", "drive"], "adresse": "https://drive.google.com/", "recherche": "https://drive.google.com/drive/search?q={q}"},
+  "google": {"nom": "Google", "dits": ["google"], "adresse": "https://www.google.com/", "recherche": "https://www.google.com/search?q={q}"},
+  "wikipedia": {"nom": "Wikipédia", "dits": ["wikipedia", "wiki"], "adresse": "https://fr.wikipedia.org/", "recherche": "https://fr.wikipedia.org/w/index.php?search={q}"},
+  "amazon": {"nom": "Amazon", "dits": ["amazon"], "adresse": "https://www.amazon.fr/", "recherche": "https://www.amazon.fr/s?k={q}"},
+  "netflix": {"nom": "Netflix", "dits": ["netflix"], "adresse": "https://www.netflix.com/", "recherche": "https://www.netflix.com/search?q={q}", "lecture": true},
+  "twitch": {"nom": "Twitch", "dits": ["twitch"], "adresse": "https://www.twitch.tv/", "recherche": "https://www.twitch.tv/search?term={q}", "lecture": true},
+  "facebook": {"nom": "Facebook", "dits": ["facebook"], "adresse": "https://www.facebook.com/"},
+  "instagram": {"nom": "Instagram", "dits": ["instagram", "insta"], "adresse": "https://www.instagram.com/"},
+  "linkedin": {"nom": "LinkedIn", "dits": ["linkedin", "linked in"], "adresse": "https://www.linkedin.com/"},
+  "outlook": {"nom": "Outlook", "dits": ["outlook"], "adresse": "https://outlook.live.com/mail/"},
+  "chatgpt": {"nom": "ChatGPT", "dits": ["chatgpt", "chat gpt"], "adresse": "https://chatgpt.com/"},
+  "twitter": {"nom": "Twitter", "dits": ["twitter"], "adresse": "https://x.com/"},
+  "github": {"nom": "GitHub", "dits": ["github", "git hub"], "adresse": "https://github.com/", "recherche": "https://github.com/search?q={q}"},
+  "leboncoin": {"nom": "Leboncoin", "dits": ["leboncoin", "le bon coin"], "adresse": "https://www.leboncoin.fr/", "recherche": "https://www.leboncoin.fr/recherche?text={q}"}
+}

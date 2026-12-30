@@ -1,0 +1,92 @@
+name: VoiceAction
+packages:
+  Peekaboo:
+    path: ../vendor/Peekaboo
+options:
+  bundleIdPrefix: io.github.af2l
+  createIntermediateGroups: true
+  deploymentTarget:
+    macOS: "26.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.6.3"
+    CURRENT_PROJECT_VERSION: "16"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    # Xcode 27 compile en universel (x86_64 + arm64) quand rien n'est fixé ; Peekaboo
+    # n'étant construit que pour arm64 → « Unable to resolve module PeekabooAutomationKit ».
+    ARCHS: arm64
+  configs:
+    debug:
+      ENABLE_TESTABILITY: YES
+
+targets:
+  VoiceAction:
+    type: application
+    platform: macOS
+    dependencies:
+      - package: Peekaboo
+        product: PeekabooAutomationKit
+    sources:
+      - VoiceAction
+      - path: ../plugins/voiceaction/server.py
+        buildPhase: resources
+    settings:
+      base:
+        # FIX DÉFINITIF 19/09/2026 : 10 crashes SIGBUS/SIGSEGV/SIGTRAP (.ips) ont
+        # TOUS le même mécanisme — les vérifications d'isolation dynamique injectées
+        # par Swift 6 (swift_task_isMainExecutor → _checkExpectedExecutor) plantent
+        # sur macOS 26 quand AppKit rappelle du Swift (subclasses, actions, délégués).
+        # On coupe la source des vérifications UNE FOIS pour toutes.
+        # ⚠️ Nécessite Xcode 26+ (option cachée swiftc) — nos cibles = macOS 26.
+        OTHER_SWIFT_FLAGS: "-disable-dynamic-actor-isolation"
+        PRODUCT_NAME: VoiceAction
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.af2l.voiceaction
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+    info:
+      path: VoiceAction/Info.plist
+      properties:
+        CFBundleDisplayName: VoiceAction
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSHighResolutionCapable: true
+        NSMicrophoneUsageDescription: "VoiceAction utilise le micro pour transcrire tes commandes vocales, entièrement sur cet appareil."
+        NSSpeechRecognitionUsageDescription: "VoiceAction transcrit tes commandes vocales en texte, entièrement sur cet appareil, pour piloter ton Mac à la voix."
+        NSAppleEventsUsageDescription: "VoiceAction contrôle Mail pour préparer des brouillons, et TextEdit pour présenter et relire les documents de tes missions."
+
+  VoiceActionTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/VoiceActionTests
+    dependencies:
+      - target: VoiceAction
+    settings:
+      base:
+        PRODUCT_NAME: VoiceActionTests
+        PRODUCT_MODULE_NAME: VoiceActionTests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/VoiceAction.app/Contents/MacOS/VoiceAction"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+    info:
+      path: Tests/VoiceActionTests/Info.plist
+      properties: {}
+
+schemes:
+  VoiceAction:
+    build:
+      targets:
+        VoiceAction: all
+        VoiceActionTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - VoiceActionTests

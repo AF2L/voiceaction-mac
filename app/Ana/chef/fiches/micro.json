@@ -1,0 +1,15 @@
+{
+  "nom": "micro",
+  "sert_a": "Couper le micro d'Ana : elle n'écoute plus, jusqu'à ce qu'Alex le rallume dans le menu.",
+  "categorie": "sans_risque",
+  "branchee": true,
+  "exemples": [
+    {"phrase": "Coupe le micro."},
+    {"phrase": "Désactive ton micro, s'il te plaît."}
+  ],
+  "verbes": "\\b(?:coupe[sz]?|couper|[ée]teins|[ée]teindre|d[ée]sactive[sz]?|d[ée]sactiver|arr[êe]te[sz]?|arr[êe]ter)\\b",
+  "reperes": {"mots": "\\b(micros?|ecoute\\w*|m ecoute\\w*)\\b"},
+  "cases": {"actif": {"valeur": false}},
+  "etapes": [{"geste": "micro", "actif": "{actif}"}],
+  "elle_dit": "Je coupe mon micro. Pour le rallumer, passe par le menu de la silhouette."
+}

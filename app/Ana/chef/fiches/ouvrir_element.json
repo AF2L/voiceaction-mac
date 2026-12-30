@@ -1,0 +1,21 @@
+{
+  "nom": "ouvrir_element",
+  "sert_a": "Ouvrir ou cliquer une chose précise dans la page déjà ouverte : un mail, un bouton, un lien, un onglet.",
+  "categorie": "sans_risque",
+  "branchee": true,
+  "exemples": [
+    {"phrase": "Dans Firefox, tu as ouvert Gmail et je veux que tu ouvres le mail Google Agenda.", "cases": {"element": "mail Google Agenda"}},
+    {"phrase": "Clique sur le lien Brouillons.", "cases": {"element": "lien Brouillons"}},
+    {"phrase": "Ouvre le message de Marc.", "cases": {"element": "message de Marc"}},
+    {"phrase": "Ouvre les brouillons.", "cases": {"element": "brouillons"}}
+  ],
+  "verbes": "\\b(?:r?ouvre[sz]?|r?ouvrir|clique[sz]?|cliquer|appuie[sz]?|appuyer)\\b",
+  "note_reperes": "2026-12-02 : « Clique sur Brouillons » est mal entendu par l'écoute (« Tricks sur Bouillon ») ; « Ouvre les brouillons » est bien entendu (4 sur 4, voix d'essai) mais n'avait aucun repère ici. Ajoutés : les dossiers d'une boîte mail. Pas « corbeille » ni « dossier » : ce sont aussi des choses du Mac.",
+  "reperes": {"mots": "\\b(mails?|messages?|boutons?|liens?|onglets?|cliqu\\w*|appuie\\w*|brouillons?|boite de reception|spams?|indesirables?)\\b"},
+  "cases": {
+    "element": {"texte": true, "decrit": "la chose à ouvrir ou à cliquer, avec les mots d'Alex", "obligatoire": true, "question": "Qu'est-ce que j'ouvre dans la page ?"},
+    "navigateur": {"liste": "navigateurs"}
+  },
+  "etapes": [{"geste": "bras", "app": "{navigateur}", "consigne": "ouvre {element}"}],
+  "elle_dit": "J'ouvre {element}."
+}

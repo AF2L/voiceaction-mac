@@ -1,0 +1,24 @@
+{
+  "nom": "chercher_sur_site",
+  "sert_a": "Chercher quelque chose sur un site, ou y lancer une vidéo.",
+  "categorie": "sans_risque",
+  "branchee": false,
+  "note": "Dans Ana, les demandes de site passent par chef/sites.py (route directe de la session principale) ; cette fiche sert à la mesure.",
+  "exemples": [
+    {"phrase": "Est-ce que tu peux mettre une vidéo d'Amixem sur YouTube, s'il te plaît ?", "cases": {"recherche": "Amixem"}},
+    {"phrase": "Cherche la tour Eiffel sur Wikipédia.", "cases": {"recherche": "tour Eiffel"}},
+    {"phrase": "Trouve-moi un clavier sans fil sur Leboncoin.", "cases": {"recherche": "clavier sans fil"}}
+  ],
+  "reperes": {"listes": ["sites_avec_recherche"]},
+  "cases": {
+    "site": {"liste": "sites_avec_recherche", "obligatoire": true, "question": "Sur quel site ?"},
+    "recherche": {"texte": true, "decrit": "ce qu'Alex veut trouver ou regarder, sans le nom du site", "obligatoire": true, "pas_seul": ["video", "videos", "recherche", "quelque", "chose", "truc"], "question": "Qu'est-ce que je cherche sur {site.nom} ?"},
+    "navigateur": {"liste": "navigateurs"},
+    "premier_resultat": {"si_mots": "\\b(mets?|mettre|lance\\w*|joue\\w*|regarde\\w*|passe\\w*)\\b", "si_site": "lecture"}
+  },
+  "etapes": [
+    {"geste": "ouvrir_adresse", "adresse": "{site.recherche}", "q": "{recherche}", "navigateur": "{navigateur}"},
+    {"geste": "bras", "app": "{navigateur}", "consigne": "ouvre le premier résultat", "si": "premier_resultat"}
+  ],
+  "elle_dit": "Je cherche {recherche} sur {site.nom}."
+}

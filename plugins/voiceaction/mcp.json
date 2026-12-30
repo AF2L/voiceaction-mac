@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "voiceaction": {
+      "type": "stdio",
+      "command": "/usr/bin/python3",
+      "args": [
+        "/CHEMIN/VERS/voiceaction/plugins/voiceaction/server.py"
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# Ajouter à la configuration d'un client Codex local.
+[mcp_servers.voiceaction]
+command = "/usr/bin/python3"
+args = ["/CHEMIN/VERS/voiceaction/plugins/voiceaction/server.py"]

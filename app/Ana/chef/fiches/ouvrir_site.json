@@ -1,0 +1,19 @@
+{
+  "nom": "ouvrir_site",
+  "sert_a": "Ouvrir un site dans le navigateur, sans rien y chercher.",
+  "categorie": "sans_risque",
+  "branchee": false,
+  "note": "Dans Ana, les demandes de site passent par chef/sites.py (route directe de la session principale) ; cette fiche sert à la mesure.",
+  "exemples": [
+    {"phrase": "Ouvre Firefox sur Gmail, s'il te plaît."},
+    {"phrase": "Est-ce que tu peux ouvrir YouTube sur Chrome ?"},
+    {"phrase": "Va sur Facebook."}
+  ],
+  "reperes": {"listes": ["sites"]},
+  "cases": {
+    "site": {"liste": "sites", "obligatoire": true, "question": "Quel site veux-tu que j'ouvre ?"},
+    "navigateur": {"liste": "navigateurs"}
+  },
+  "etapes": [{"geste": "ouvrir_adresse", "adresse": "{site.adresse}", "navigateur": "{navigateur}"}],
+  "elle_dit": "J'ouvre {site.nom}."
+}

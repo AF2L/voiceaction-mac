@@ -1,0 +1,231 @@
+/* Écran de Lia. Toutes les tailles sont en cqw (1 cqw = 1/100 de la largeur de l'écran : 12,8 px sur l'Echo).
+   Les couleurs changent selon ce qui est montré (variables --c0 à --c3, posées par ecran.js).
+   data-diffusion="1" : l'image part du Mac vers l'Echo ; le grand fond ne bouge plus, car au-delà de 35 % de
+   l'écran changé d'un coup, l'Echo reçoit une image en demi-taille (dashcast, serve.go). */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+body { display: grid; place-items: center; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", Roboto, "Noto Sans", sans-serif; -webkit-font-smoothing: antialiased; }
+ol, ul { list-style: none; }
+
+#scene {
+  --c0: #06100d; --c1: #0f5a42; --c2: #134a63; --c3: #2a1f4a; --accent: #3ddc97; --texte: #eefbf5; --doux: rgba(238, 251, 245, 0.62);
+  position: relative; width: min(100vw, 160vh); aspect-ratio: 16 / 10; overflow: hidden; container-type: inline-size;
+  color: var(--texte); background: var(--c0);
+  transition: --c0 1.2s;
+}
+
+/* Le fond : trois taches de couleur qui dérivent lentement, la pochette floue, ou le document */
+.fond, .fond > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fond-couleurs {
+  background:
+    radial-gradient(42% 52% at 22% 28%, color-mix(in oklab, var(--c1) 85%, transparent), transparent 72%),
+    radial-gradient(40% 50% at 80% 70%, color-mix(in oklab, var(--c2) 80%, transparent), transparent 70%),
+    radial-gradient(35% 45% at 70% 12%, color-mix(in oklab, var(--c3) 75%, transparent), transparent 70%),
+    var(--c0);
+  inset: -12%; width: 124%; height: 124%;
+  animation: derive 26s ease-in-out infinite alternate;
+  transition: background 1.2s;
+}
+@keyframes derive { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-4%, 3%) scale(1.06); } 100% { transform: translate(3%, -2%) scale(1.03); } }
+.fond-pochette { object-fit: cover; filter: blur(5cqw) saturate(1.4) brightness(0.55); transform: scale(1.3); opacity: 0; transition: opacity 0.9s; }
+.fond-document { object-fit: contain; opacity: 0; transition: opacity 0.6s; filter: drop-shadow(0 2cqw 4cqw rgba(0, 0, 0, 0.6)); }
+.fond-document-flou { object-fit: cover; filter: blur(4cqw) saturate(1.2) brightness(0.45); transform: scale(1.25); opacity: 0; transition: opacity 0.6s; }
+#scene[data-mode="musique"] .fond-pochette { opacity: 1; }
+#scene[data-mode="document"] :is(.fond-document, .fond-document-flou) { opacity: 1; }
+.fond-video { object-fit: contain; opacity: 0; background: #000; transition: opacity 0.4s; }
+#scene[data-mode="document"][data-video="1"] .fond-video { opacity: 1; }
+#scene[data-mode="document"][data-video="1"] :is(.fond-document, .fond-document-flou, .d-legende, .d-compte) { opacity: 0; }
+/* Le serveur ne répond plus : un mot discret, jamais un écran figé sans explication */
+.lien { position: absolute; left: 50%; bottom: 1.4cqw; transform: translateX(-50%); font-size: 1.6cqw; color: var(--doux); padding: 0.5cqw 1.4cqw; border-radius: 999px; background: rgba(0, 0, 0, 0.35); }
+#scene[data-mode="document"] .horloge { display: none; }
+#scene[data-mode="nuit"] .fond-couleurs { opacity: 0; }
+#scene[data-diffusion="1"] .fond-couleurs { animation: none; }
+
+/* Ce qui ne se montre que dans certains modes */
+.onde, .etat-mot, .phrase, .ruban, .travail, .musique, .document, .valider, .puces { display: none; }
+#scene[data-mode="repos"] .puces,
+#scene[data-mode="ecoute"] .onde, #scene[data-mode="ecoute"] .etat-mot,
+#scene[data-mode="parle"] .phrase, #scene[data-mode="parle"] .ruban,
+#scene[data-mode="travail"] .travail, #scene[data-mode="travail"] .etat-mot,
+#scene[data-mode="musique"] .musique,
+#scene[data-mode="document"] .document,
+#scene[data-mode="valider"] .valider { display: block; }
+#scene[data-mode="repos"] .puces, #scene[data-mode="musique"] .musique { display: flex; }
+#scene[data-mode="travail"] .travail { display: grid; }
+
+/* Les éléments qui glissent d'une mise en page à l'autre */
+.visage-cadre { position: absolute; view-transition-name: visage; }
+.visage { width: 100%; height: 100%; display: block; }
+.horloge { position: absolute; view-transition-name: horloge; font-weight: 200; letter-spacing: -0.035em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+.horloge .h-date { display: block; font-weight: 500; letter-spacing: 0.01em; color: var(--doux); }
+.meteo { position: absolute; view-transition-name: meteo; display: flex; align-items: center; gap: 0.8cqw; font-weight: 500; }
+.meteo svg { width: 3cqw; height: 3cqw; fill: none; stroke: var(--texte); stroke-width: 1.6; }
+.meteo .m-texte { color: var(--doux); font-size: 0.62em; }
+::view-transition-group(*) { animation-duration: 0.75s; animation-timing-function: cubic-bezier(0.22, 0.9, 0.25, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.55s; }
+
+/* Verre : les cartes posées sur le fond */
+.verre, .puces li, .travail, .d-legende, .valider { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(2cqw) saturate(1.3); border-radius: 2.4cqw; }
+
+/* ── Repos : la grande horloge, la météo, Lia qui respire dans un coin, trois puces ── */
+#scene[data-mode="repos"] .horloge { left: 6cqw; top: 13cqw; font-size: 17cqw; }
+#scene[data-mode="repos"] .horloge .h-date { font-size: 2.4cqw; margin-top: 1.6cqw; }
+#scene[data-mode="repos"] .meteo { right: 6cqw; top: 6cqw; font-size: 4cqw; }
+#scene[data-mode="repos"] .visage-cadre { right: 5cqw; top: 19cqw; width: 26cqw; height: 16.25cqw; }
+.puces { position: absolute; left: 6cqw; right: 6cqw; bottom: 5cqw; gap: 1.6cqw; }
+.puces li { flex: 1; min-width: 0; padding: 1.7cqw 2.1cqw; font-size: 2.2cqw; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 1.1cqw; }
+.puces b { color: var(--texte); font-weight: 650; font-size: 2.5cqw; }
+.pastille { display: inline-grid; place-items: center; min-width: 3.2cqw; height: 3.2cqw; padding: 0 0.9cqw; border-radius: 999px; background: var(--accent); color: #04231a !important; font-size: 2cqw !important; }
+
+/* Petite horloge en haut à gauche, pour les modes où elle s'efface */
+#scene:is([data-mode="ecoute"], [data-mode="parle"], [data-mode="travail"], [data-mode="valider"], [data-mode="document"]) .horloge { left: 4cqw; top: 3.4cqw; font-size: 3.6cqw; font-weight: 300; }
+#scene:is([data-mode="ecoute"], [data-mode="parle"], [data-mode="travail"], [data-mode="valider"], [data-mode="document"]) .horloge .h-date { display: none; }
+#scene:is([data-mode="ecoute"], [data-mode="parle"], [data-mode="travail"], [data-mode="valider"]) .meteo { right: 4cqw; top: 3.6cqw; font-size: 2.6cqw; }
+#scene:is([data-mode="document"], [data-mode="nuit"], [data-mode="musique"]) .meteo { display: none; }
+
+/* ── Écoute : Lia en grand, des ondes qui viennent vers elle ── */
+#scene[data-mode="ecoute"] .visage-cadre { left: 27cqw; top: 9cqw; width: 46cqw; height: 28.75cqw; }
+.onde { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.etat-mot { position: absolute; left: 0; right: 0; text-align: center; font-size: 3cqw; font-weight: 500; color: var(--doux); letter-spacing: 0.01em; }
+#scene[data-mode="ecoute"] .etat-mot { top: 44cqw; }
+
+/* ── Parle : les mots d'abord ── */
+#scene[data-mode="parle"] .visage-cadre { left: 37cqw; top: 6.5cqw; width: 26cqw; height: 16.25cqw; }
+.phrase { position: absolute; left: 7cqw; right: 7cqw; top: 25cqw; text-align: center; font-size: 4.9cqw; font-weight: 640; line-height: 1.18; letter-spacing: -0.012em; text-wrap: balance; }
+.phrase span { color: color-mix(in oklab, var(--texte) 30%, transparent); transition: color 0.18s, text-shadow 0.18s; white-space: nowrap; } /* un mot (« rendez-vous ») ne se coupe jamais */
+.phrase span.dit { color: var(--texte); }
+.phrase span.maintenant { color: var(--accent); text-shadow: 0 0 2.4cqw color-mix(in oklab, var(--accent) 55%, transparent); }
+.ruban { position: absolute; left: 0; width: 100%; top: 49cqw; height: 7cqw; }
+
+/* ── Travail : qui travaille, sur quoi, où il en est ── */
+#scene[data-mode="travail"] .visage-cadre { left: 4cqw; top: 15cqw; width: 26cqw; height: 16.25cqw; }
+#scene[data-mode="travail"] .etat-mot { left: 4cqw; right: auto; width: 26cqw; top: 33cqw; }
+.travail { position: absolute; left: 33cqw; right: 5cqw; top: 12cqw; padding: 3.2cqw 3.6cqw 3.6cqw; grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr; column-gap: 3cqw; }
+.t-qui { font-size: 1.9cqw; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.t-quoi { grid-column: 1; font-size: 4.1cqw; font-weight: 640; line-height: 1.12; margin-top: 0.8cqw; letter-spacing: -0.01em; }
+.t-etapes { grid-column: 1; margin-top: 2.4cqw; display: grid; gap: 1.3cqw; align-content: start; }
+.t-etapes li { font-size: 2.3cqw; color: var(--doux); display: flex; gap: 1.3cqw; align-items: center; }
+.t-etapes li::before { content: ""; width: 1.6cqw; height: 1.6cqw; border-radius: 50%; border: 0.25cqw solid color-mix(in oklab, var(--texte) 35%, transparent); flex: none; }
+.t-etapes li.fait { color: var(--texte); }
+.t-etapes li.fait::before { background: var(--accent); border-color: var(--accent); }
+.t-etapes li.encours { color: var(--texte); font-weight: 600; }
+.t-etapes li.encours::before { border-color: var(--accent); box-shadow: 0 0 0 0.5cqw color-mix(in oklab, var(--accent) 30%, transparent); animation: pouls 1.4s ease-in-out infinite; }
+@keyframes pouls { 50% { box-shadow: 0 0 0 1cqw color-mix(in oklab, var(--accent) 0%, transparent); } }
+.t-anneau { grid-column: 2; grid-row: 1 / span 3; align-self: center; position: relative; width: 17cqw; height: 17cqw; display: grid; place-items: center; text-align: center; }
+.t-anneau svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.t-anneau circle { fill: none; stroke-width: 7; }
+.a-fond { stroke: rgba(255, 255, 255, 0.09); }
+.a-plein { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 326.7; stroke-dashoffset: 124; transition: stroke-dashoffset 0.8s; filter: drop-shadow(0 0 0.6cqw var(--accent)); }
+.t-pourcent { font-size: 4.2cqw; font-weight: 650; display: block; }
+.t-depuis { position: absolute; top: 64%; font-size: 1.6cqw; color: var(--doux); }
+
+/* ── Musique : la pochette donne ses couleurs à tout l'écran ── */
+.musique { position: absolute; left: 6cqw; right: 6cqw; top: 9cqw; bottom: 8cqw; gap: 5cqw; align-items: center; }
+.pochette { width: 40cqw; height: 40cqw; border-radius: 2cqw; object-fit: cover; box-shadow: 0 3cqw 6cqw rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08); flex: none; }
+.m-infos { flex: 1; min-width: 0; }
+.m-source { font-size: 1.9cqw; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.m-titre { font-size: 5.6cqw; font-weight: 700; line-height: 1.05; margin-top: 1cqw; letter-spacing: -0.02em; }
+.m-artiste { font-size: 3cqw; color: var(--doux); margin-top: 0.8cqw; }
+.m-barre { height: 0.6cqw; border-radius: 1cqw; background: rgba(255, 255, 255, 0.15); margin-top: 4cqw; overflow: hidden; }
+.m-barre i { display: block; height: 100%; width: 43%; background: var(--texte); border-radius: 1cqw; }
+.m-temps { display: flex; justify-content: space-between; font-size: 1.7cqw; color: var(--doux); margin-top: 0.9cqw; font-variant-numeric: tabular-nums; }
+.m-boutons { display: flex; align-items: center; gap: 2.2cqw; margin-top: 2.6cqw; font-size: 3.4cqw; }
+.m-boutons .lecture { width: 7.5cqw; height: 7.5cqw; border-radius: 50%; background: var(--texte); color: var(--c0); display: grid; place-items: center; font-size: 2.6cqw; }
+.m-boutons .plus { font-size: 2cqw; font-weight: 600; padding: 1.2cqw 2.2cqw; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25); margin-left: auto; }
+#scene[data-mode="musique"] .visage-cadre { right: 2.5cqw; bottom: 1.5cqw; width: 16cqw; height: 10cqw; }
+#scene[data-mode="musique"] .horloge { right: 4cqw; left: auto; top: 3cqw; font-size: 2.8cqw; font-weight: 400; }
+#scene[data-mode="musique"] .horloge .h-date { display: none; }
+
+/* ── Document : l'image prend tout l'écran, une légende en verre, un compte à rebours ── */
+.document { position: absolute; inset: 0; }
+.d-legende { position: absolute; left: 4cqw; bottom: 4cqw; max-width: 60cqw; padding: 2cqw 2.6cqw; background: rgba(10, 14, 13, 0.55); }
+.d-de { font-size: 1.8cqw; color: var(--doux); }
+.d-titre { font-size: 3.4cqw; font-weight: 650; margin-top: 0.5cqw; }
+.d-compte { position: absolute; right: 4cqw; top: 3.2cqw; width: 4.4cqw; height: 4.4cqw; transform: rotate(-90deg); }
+.d-compte circle { fill: none; stroke: var(--texte); stroke-width: 3; stroke-dasharray: 106.8; stroke-dashoffset: 0; animation: compte 5s linear infinite; }
+@keyframes compte { to { stroke-dashoffset: 106.8; } }
+#scene[data-mode="document"] .visage-cadre { right: 2.5cqw; bottom: 2.5cqw; width: 14cqw; height: 8.75cqw; }
+#scene[data-mode="document"] .horloge { text-shadow: 0 0.2cqw 1cqw rgba(0, 0, 0, 0.6); }
+
+/* ── Nuit : rien que l'heure, en rouge sombre ── */
+#scene[data-mode="nuit"] { --texte: #b53a2c; --doux: rgba(181, 58, 44, 0.6); }
+#scene[data-mode="nuit"] .horloge { left: 0; right: 0; text-align: center; top: 21cqw; font-size: 14cqw; font-weight: 200; }
+#scene[data-mode="nuit"] .horloge .h-date { font-size: 2cqw; margin-top: 1.5cqw; }
+#scene[data-mode="nuit"] .visage-cadre { left: 44cqw; top: 46cqw; width: 12cqw; height: 7.5cqw; opacity: 0.55; }
+
+/* ── Valider : le texte exact, et où valider ── */
+.valider { position: absolute; left: 14cqw; right: 14cqw; top: 23cqw; padding: 3.4cqw 4cqw; text-align: center; border-color: color-mix(in oklab, var(--accent) 45%, transparent); box-shadow: 0 0 6cqw color-mix(in oklab, var(--accent) 18%, transparent); }
+.v-a { font-size: 2cqw; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.v-texte { font-size: 5cqw; font-weight: 640; line-height: 1.15; margin-top: 1.4cqw; letter-spacing: -0.01em; }
+.v-tel { display: inline-flex; align-items: center; gap: 1cqw; margin-top: 2.6cqw; font-size: 2.4cqw; font-weight: 600; padding: 1.2cqw 2.4cqw; border-radius: 999px; background: color-mix(in oklab, var(--accent) 18%, transparent); color: var(--texte); }
+.v-tel svg { width: 2.6cqw; height: 2.6cqw; fill: none; stroke: var(--accent); stroke-width: 1.8; animation: vibre 1.8s ease-in-out infinite; }
+@keyframes vibre { 0%, 70%, 100% { transform: rotate(0); } 75% { transform: rotate(-12deg); } 85% { transform: rotate(12deg); } }
+#scene[data-mode="valider"] .visage-cadre { left: 39.5cqw; top: 6cqw; width: 21cqw; height: 13cqw; }
+
+/* ── Le personnage (visage « avatar ») : des cadres plus grands, en buste ou en gros plan (--cadrage, lu par
+   visages/avatar.js). Il se pose en bas de son cadre ; le bas du buste se fond dans l'écran. ── */
+#scene[data-visage="avatar"] .visage-cadre { --cadrage: buste; }
+#scene[data-visage="avatar"][data-mode="repos"] .visage-cadre { right: 1cqw; top: 3cqw; width: 40cqw; height: 47cqw; }
+#scene[data-visage="avatar"][data-mode="repos"] .meteo { right: auto; left: 6cqw; top: 5cqw; font-size: 3cqw; }
+#scene[data-visage="avatar"][data-mode="ecoute"] .visage-cadre { left: 29cqw; top: 2cqw; width: 42cqw; height: 41cqw; }
+#scene[data-visage="avatar"][data-mode="parle"] .visage-cadre { --cadrage: tete; left: 36cqw; top: 0.5cqw; width: 28cqw; height: 24cqw; }
+#scene[data-visage="avatar"][data-mode="travail"] .visage-cadre { left: 1cqw; top: 7cqw; width: 30cqw; height: 38cqw; }
+#scene[data-visage="avatar"][data-mode="travail"] .etat-mot { left: 1cqw; width: 30cqw; top: 46cqw; }
+#scene[data-visage="avatar"][data-mode="musique"] .visage-cadre { right: 0.5cqw; bottom: 0; width: 14cqw; height: 15.5cqw; }
+#scene[data-visage="avatar"][data-mode="document"] .visage-cadre { right: 1.5cqw; bottom: 0; width: 15cqw; height: 17cqw; }
+#scene[data-visage="avatar"][data-mode="nuit"] .visage-cadre { left: 42cqw; top: 44cqw; width: 16cqw; height: 18.5cqw; }
+#scene[data-visage="avatar"][data-mode="valider"] .visage-cadre { --cadrage: tete; left: 40cqw; top: 0.5cqw; width: 20cqw; height: 21cqw; }
+
+/* ── Lia en corps entier (visage « corps », visages/corps.js) : son image en 9:16, en grand, devant le reste.
+   Au repos, la météo devient son banc quand elle s'assoit, un pilier quand elle s'adosse ; l'icône suit la
+   petite lumière qu'elle lance (positions --banc-x… posées par corps.js). ── */
+#scene[data-visage="corps"] .visage-cadre { z-index: 2; left: 1cqw; top: -1.5cqw; width: 36cqw; height: 64cqw; }
+#scene[data-visage="corps"][data-mode="repos"] .horloge { left: auto; right: 5cqw; top: 12cqw; font-size: 15cqw; text-align: right; }
+#scene[data-visage="corps"][data-mode="repos"] .meteo { right: auto; left: 61cqw; top: 4.5cqw; font-size: 3cqw; }
+#scene[data-visage="corps"][data-mode="repos"] .puces { left: 34cqw; right: 3cqw; bottom: 4cqw; gap: 1.2cqw; }
+#scene[data-visage="corps"][data-mode="repos"] .puces li { padding: 1.5cqw 1.6cqw; gap: 0.9cqw; font-size: 2cqw; }
+#scene[data-visage="corps"] .meteo {
+  border: 1px solid transparent; border-radius: 1.6cqw; background: transparent;
+  transition: left 0.8s cubic-bezier(0.22, 0.9, 0.25, 1), top 0.8s cubic-bezier(0.22, 0.9, 0.25, 1), width 0.8s, height 0.8s, padding 0.8s, background-color 0.5s, border-color 0.5s;
+}
+#scene[data-visage="corps"][data-mode="repos"]:is([data-geste="assise"], [data-geste="adossee"]) .meteo {
+  z-index: 1; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); backdrop-filter: blur(2cqw) saturate(1.3);
+}
+#scene[data-visage="corps"][data-mode="repos"][data-geste="assise"] .meteo { left: var(--banc-x); top: var(--banc-y); padding: 1.2cqw 2.2cqw 1.2cqw var(--banc-g); }
+#scene[data-visage="corps"][data-mode="repos"][data-geste="adossee"] .meteo {
+  left: var(--mur-x); top: var(--mur-y); width: 11cqw; height: var(--mur-h); padding: 2cqw 1cqw;
+  flex-direction: column; justify-content: center; text-align: center; gap: 1.2cqw;
+}
+#scene[data-visage="corps"][data-geste="adossee"] .meteo .m-texte { font-size: 0.62em; line-height: 1.25; }
+.jouet { display: none; position: absolute; z-index: 3; width: 6cqw; height: 6cqw; left: calc(var(--jouet-x) - 3cqw); top: calc(var(--jouet-y) - 3cqw); place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--accent) 70%, #fff) 0 38%, color-mix(in oklab, var(--accent) 45%, transparent) 55%, transparent 72%);
+  filter: drop-shadow(0 0 1.4cqw var(--accent)); }
+.jouet svg { width: 2.6cqw; height: 2.6cqw; fill: none; stroke: #04231a; stroke-width: 2; }
+#scene[data-visage="corps"][data-mode="repos"][data-geste="jongle"] .jouet { display: grid; }
+#scene[data-visage="corps"]:is([data-mode="parle"], [data-mode="travail"]) .horloge { left: 38cqw; }
+#scene[data-visage="corps"][data-mode="ecoute"] .visage-cadre { left: 32cqw; }
+#scene[data-visage="corps"][data-mode="ecoute"] .etat-mot { left: 69cqw; right: 4cqw; top: 27cqw; text-align: left; }
+#scene[data-visage="corps"][data-mode="parle"] .phrase { left: 38cqw; right: 5cqw; top: 14cqw; text-align: left; font-size: 4.4cqw; }
+#scene[data-visage="corps"][data-mode="parle"] .ruban { left: 36cqw; width: 62cqw; top: 47cqw; }
+#scene[data-visage="corps"][data-mode="travail"] .travail { left: 37cqw; right: 4cqw; top: 11cqw; }
+#scene[data-visage="corps"][data-mode="travail"] .etat-mot { left: 37cqw; right: 4cqw; width: auto; top: auto; bottom: 4cqw; text-align: left; }
+#scene[data-visage="corps"][data-mode="musique"] .visage-cadre { left: 63cqw; }
+#scene[data-visage="corps"][data-mode="musique"] .musique { left: 4cqw; right: 32cqw; gap: 3.5cqw; }
+#scene[data-visage="corps"][data-mode="musique"] .pochette { width: 27cqw; height: 27cqw; }
+#scene[data-visage="corps"][data-mode="musique"] .m-titre { font-size: 4.4cqw; }
+#scene[data-visage="corps"][data-mode="musique"] .m-boutons { gap: 1.6cqw; }
+#scene[data-visage="corps"][data-mode="musique"] .m-boutons .lecture { flex: none; width: 6.5cqw; height: 6.5cqw; }
+#scene[data-visage="corps"][data-mode="musique"] .m-boutons .plus { white-space: nowrap; font-size: 1.8cqw; padding: 1.1cqw 1.8cqw; }
+#scene[data-visage="corps"][data-mode="musique"] .horloge { right: auto; left: 4cqw; }
+#scene[data-visage="corps"][data-mode="document"] .visage-cadre { left: 81cqw; top: 29cqw; width: 19cqw; height: 33.8cqw; }
+#scene[data-visage="corps"][data-mode="nuit"] .visage-cadre { left: 41.5cqw; top: 35cqw; width: 17cqw; height: 30.2cqw; opacity: 0.8; }
+#scene[data-visage="corps"][data-mode="valider"] .visage-cadre { left: 63cqw; }
+#scene[data-visage="corps"][data-mode="valider"] .valider { left: 5cqw; right: 38cqw; top: 17cqw; }
+#scene[data-visage="corps"][data-mode="valider"] .meteo { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fond-couleurs, .d-compte circle, .v-tel svg, .t-etapes li.encours::before { animation: none; }
+  ::view-transition-group(*), ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.01s; }
+}
